@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>매홀제 스티커 사진</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<section id="start" class="screen">
+  <header class="intro">
+    <img src="emblem.png" alt="" width="104" height="103">
+    <div><p class="school" data-school="name"></p><h1><span data-school="festival"></span> 스티커 사진</h1></div>
+  </header>
+  <p class="hint">프레임을 고르면 바로 시작해요. 두 컷을 찍어요.</p>
+  <div class="picks" id="picks"></div>
+  <button id="staff" class="staff" aria-label="운영자 설정, 길게 누르기"><span id="lights"></span>운영자는 길게 누르기</button>
+</section>
+
+<section id="shoot" class="screen" hidden>
+  <div class="view">
+    <canvas id="live"></canvas>
+    <div id="count" class="count"></div>
+    <div id="flash" class="flash"></div>
+  </div>
+  <div class="controls">
+    <p id="shotNo" class="step"></p>
+    <p id="guide" class="guide"></p>
+    <div id="liveFilters" class="chips"></div>
+    <button id="shutter" class="primary">찍기</button>
+    <button class="plain" data-home>처음으로</button>
+  </div>
+</section>
+
+<section id="decorate" class="screen" hidden>
+  <div class="slot"><div class="paper" id="result"></div></div>
+  <div class="controls">
+    <h2>필터</h2><div id="filters" class="chips"></div>
+    <h2>도장</h2><div id="stamps" class="chips"></div>
+    <h2>몇 장 뽑을까요?</h2>
+    <div class="stepper"><button id="less" aria-label="한 장 줄이기">−</button><output id="copies">1</output><button id="more" aria-label="한 장 늘리기">+</button></div>
+    <button id="print" class="primary">인쇄하기</button>
+    <button id="save" class="plain" hidden>사진 파일로 저장</button>
+    <div class="pair"><button class="plain" id="retake">다시 찍기</button><button class="plain" data-home>처음으로</button></div>
+  </div>
+</section>
+
+<section id="done" class="screen" hidden>
+  <div class="intro">
+    <h1 id="doneTitle"></h1>
+    <ul id="jobs" class="jobs"></ul>
+    <button class="primary" data-home>다음 사람 시작</button>
+    <p class="hint" id="doneHint"></p>
+  </div>
+</section>
+
+<dialog id="panel">
+  <header><h2>운영자 설정</h2><button id="closePanel" class="plain">닫기</button></header>
+  <p id="support" class="warn" hidden></p>
+  <div id="printers"></div>
+  <p id="queueInfo"></p>
+  <button id="clearQueue" class="plain">기다리는 인쇄 모두 취소</button>
+  <fieldset><legend>인쇄</legend>
+    <label>두 대 쓰는 방법
+      <select data-set="mode"><option value="both">동시에 나눠서 인쇄</option><option value="backup">A만 쓰고, 고장 나면 B로</option></select></label>
+    <label>진하기
+      <select data-set="level" data-num><option value="0">연하게</option><option value="1">보통</option><option value="2">진하게</option></select></label>
+    <label>사진 밝기 <input type="range" min="-40" max="70" data-set="brightness" data-num></label>
+    <label>한 팀 최대 장수 <input type="number" min="1" max="6" data-set="maxCopies" data-num></label>
+    <label>1초에 나오는 줄 수 <input type="number" min="20" max="300" data-set="rowsPerSec" data-num></label>
+    <label class="check"><input type="checkbox" data-set="allowSave"> 사진 파일 저장 버튼 보이기</label>
+  </fieldset>
+  <fieldset><legend>카메라</legend>
+    <label>카메라 <select id="cameras"></select></label>
+    <label>촬영 전 카운트(초) <input type="number" min="1" max="10" data-set="countdown" data-num></label>
+  </fieldset>
+  <fieldset><legend>우리 학교</legend>
+    <label>학교 이름 <input data-school-set="name" maxlength="20"></label>
+    <label>축제 이름 <input data-school-set="festival" maxlength="20"></label>
+    <label>날짜 (비우면 오늘) <input data-school-set="date" maxlength="14"></label>
+    <label>배경 색 <input type="color" data-school-set="color"></label>
+  </fieldset>
+  <button id="full" class="plain">전체 화면</button>
+</dialog>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
