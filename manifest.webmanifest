@@ -1,0 +1,2 @@
+{ "name": "매홀제 스티커 사진", "short_name": "스티커 사진", "lang": "ko", "start_url": "./", "display": "fullscreen", "background_color": "#bfe3ea", "theme_color": "#bfe3ea",
+  "icons": [{ "src": "icon.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }] }
