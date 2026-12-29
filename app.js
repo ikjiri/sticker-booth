@@ -1,6 +1,6 @@
 import { SCHOOL } from './school.js';
 import { FILTERS, applyFilter, dotsToImage } from './filters.js';
-import { CUTS, FRAMES, SHOT_W, STAMPS, frameOf, loadArt, makeStrip, testPage } from './frames.js';
+import { CUTS, FRAMES, SHOT_W, SKINS, frameOf, loadArt, makeStrip, testPage } from './frames.js';
 import { Printer, Pool } from './printer.js';
 
 const $ = id => document.getElementById(id);
@@ -144,8 +144,8 @@ function grab(canvas, i, t = performance.now() / 900) {
 const newCanvas = (w, h) => Object.assign(document.createElement('canvas'), { width: w, height: h });
 
 /* ---------- 화면 흐름 ---------- */
-const look = { filter: 'soft', frame: 'ticket', stamp: 'none' };
-let shots = [], copies = 1, strip = null, session = 0, idle;
+const look = { filter: 'soft', frame: 'ticket', skin: 'white' };
+let hintOn = true, shots = [], copies = 1, strip = null, session = 0, idle;
 
 function show(id) {
   for (const s of document.querySelectorAll('.screen')) s.hidden = s.id !== id;
@@ -163,12 +163,12 @@ function home() {
   session++; shots = []; strip = null; jobs = [];
   $('result').replaceChildren(); stopCamera();
   $('live').getContext('2d').clearRect(0, 0, $('live').width, $('live').height);
-  Object.assign(look, { filter: 'soft', stamp: 'none' });
+  Object.assign(look, { filter: 'soft', skin: 'white' });
   show('start'); refresh();
 }
 
 async function begin(frame) {
-  look.frame = frame; shots = []; const mine = ++session;
+  look.frame = frame; look.skin = 'white'; shots = []; hintOn = true; const mine = ++session;
   show('shoot'); $('shutter').disabled = true;
   $('shotNo').textContent = '카메라를 켜는 중'; $('guide').textContent = '';
   chips('liveFilters', FILTERS, 'filter');
@@ -194,8 +194,9 @@ function live(mine) {
   const tick = now => {
     if (mine !== session || $('shoot').hidden) return;
     if (now - last > 66) {
-      last = now; fit(); grab(src, Math.min(shots.length, CUTS - 1));
+      last = now; fit(); const i = Math.min(shots.length, CUTS - 1); grab(src, i);
       out.getContext('2d').putImageData(dotsToImage(applyFilter(src, look.filter, settings.brightness), w, h), 0, 0);
+      if (hintOn) frameOf(look.frame).hint?.(out.getContext('2d'), w, h, i); // 화면에만 그린다
     }
     requestAnimationFrame(tick);
   };
@@ -207,7 +208,10 @@ async function shootAll() {
   $('shutter').disabled = true;
   for (let i = 0; i < CUTS; i++) {
     $('shotNo').textContent = `${CUTS}컷 중 ${i + 1}번째`; showGuide(i);
-    for (let s = settings.countdown; s > 0; s--) {
+    const f = frameOf(look.frame), hasHint = !!f.hint && i === 1;
+    for (let s = settings.countdown + (f.extraSec?.[i] ?? 0); s > 0; s--) {
+      hintOn = s > 1; // 찍기 1초 전에 안내를 지운다
+      $('count').classList.toggle('small', hasHint);
       $('count').textContent = s; await sleep(1000);
       if (mine !== session) { $('count').textContent = ''; return; }
     }
@@ -234,13 +238,13 @@ function chips(id, list, key, onpick = () => {}) {
 }
 
 function render() {
-  strip = makeStrip(shots, { ...look, brightness: settings.brightness, school: school() });
+  strip = makeStrip(shots, { filter: look.filter, frame: look.frame, look: look.skin, brightness: settings.brightness, school: school() });
   $('result').replaceChildren(strip.canvas);
 }
 function decorate() {
   copies = 1; show('decorate');
   chips('filters', FILTERS, 'filter', render);
-  chips('stamps', STAMPS, 'stamp', render);
+  chips('skins', SKINS, 'skin', render);
   $('save').hidden = !settings.allowSave;
   setCopies(1); render();
 }
@@ -283,7 +287,7 @@ function applySchool() {
     });
     const b = document.createElement('button'), n = document.createElement('span');
     n.textContent = f.name; b.onclick = () => begin(f.id);
-    b.append(makeStrip(pics, { filter: 'plain', frame: f.id, stamp: 'none', brightness: 0, school: s }).canvas, n);
+    b.append(makeStrip(pics, { filter: 'plain', frame: f.id, brightness: 0, school: s }).canvas, n);
     return b;
   }));
 }
@@ -339,7 +343,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) stay
 addEventListener('beforeunload', e => { if (pool.queue.length || printers.some(p => p.state === 'busy')) e.preventDefault(); });
 
 wire(); buildPrinterPanel(); stayAwake(); refresh();
-await Promise.all([loadArt(), document.fonts.load('40px Title', '가A')]).catch(() => {});
+await Promise.all([loadArt(), document.fonts.load('40px Title', '가A'), document.fonts.load('26px Print', '가A'), document.fonts.load('40px Head', '가A')]).catch(() => {});
 applySchool();
 if (!DEMO) for (const p of printers) if (p.opts.enabled) p.restore();
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
